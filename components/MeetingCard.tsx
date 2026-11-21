@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import type { SacramentMeeting } from '@/lib/types';
 import { formatMeetingDate, meetingTypeLabels } from '@/lib/format';
+import { deleteMeeting } from '@/lib/actions';
 
 interface MeetingCardProps {
     meeting: SacramentMeeting;
@@ -42,13 +43,32 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
                 </p>
             </div>
 
-            <Link
-                href={`/meetings/${meeting.id}`}
-                className="mt-6 inline-flex rounded-lg bg-amber-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
-            >
-                View Meeting Details →
-            </Link>
+            <div className="mt-6 flex flex-wrap gap-3">
+                <Link
+                    href={`/meetings/${meeting.id}`}
+                    className="rounded-lg bg-amber-700 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
+                >
+                    View Details
+                </Link>
+
+                <Link
+                    href={`/meetings/${meeting.id}/edit`}
+                    className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
+                >
+                    Edit
+                </Link>
+
+                <form
+                    action={deleteMeeting.bind(null, meeting.id)}
+                >
+                    <button
+                        type="submit"
+                        className="rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+                    >
+                        Delete
+                    </button>
+                </form>
+            </div>
         </article>
     );
 }
-

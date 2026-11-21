@@ -8,7 +8,6 @@ import { getMeetings } from '@/lib/meetings-db';
 export const instant = false;
 
 export default async function CurrentMeetingPage() {
-    // Wait for an incoming request before reading the current date.
     await connection();
 
     const now = new Date();
@@ -32,10 +31,15 @@ export default async function CurrentMeetingPage() {
         colombiaDate.find((part) => part.type === 'day')?.value
     );
 
+    // Get today's date using Colombia's calendar date.
     const today = new Date(Date.UTC(year, month - 1, day));
-    const dayOfWeek = today.getUTCDay();
 
-    today.setUTCDate(today.getUTCDate() - dayOfWeek);
+    // Calculate the next Sunday.
+    // If today is Sunday, use today.
+    const dayOfWeek = today.getUTCDay();
+    const daysUntilSunday = (7 - dayOfWeek) % 7;
+
+    today.setUTCDate(today.getUTCDate() + daysUntilSunday);
 
     const sundayDate = [
         today.getUTCFullYear(),
@@ -51,5 +55,3 @@ export default async function CurrentMeetingPage() {
 
     redirect(`/meetings/${meetings[0].id}?from=current`);
 }
-
-
