@@ -4,6 +4,9 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
+import { auth, signIn } from '@/auth';
+import { AuthError } from 'next-auth';
+
 import {
     MeetingFormSchema,
     type State,
@@ -16,6 +19,41 @@ import {
 } from '@/lib/meetings-db';
 
 import type { MeetingType } from '@/lib/types';
+
+// Verify administrator session
+async function requireAdminSession() {
+    const session = await auth();
+
+    if (!session?.user) {
+        redirect('/login');
+    }
+
+    return session;
+}
+
+// Authenticate administrator
+export async function authenticate(
+    _prevState: string | undefined,
+    formData: FormData
+): Promise<string | undefined> {
+    try {
+        await signIn('credentials', {
+            email: formData.get('email'),
+            password: formData.get('password'),
+            redirectTo: '/meetings',
+        });
+    } catch (error) {
+        if (error instanceof AuthError) {
+            if (error.type === 'CredentialsSignin') {
+                return 'Invalid email or password.';
+            }
+
+            return 'Something went wrong. Please try again.';
+        }
+
+        throw error;
+    }
+}
 
 // Read and validate FormData
 function getFormValues(formData: FormData) {
@@ -46,6 +84,8 @@ export async function createMeeting(
     _prevState: State,
     formData: FormData
 ): Promise<State> {
+    await requireAdminSession();
+
     const validatedFields = MeetingFormSchema.safeParse(
         getFormValues(formData)
     );
@@ -123,6 +163,8 @@ export async function updateMeeting(
     _prevState: State,
     formData: FormData
 ): Promise<State> {
+    await requireAdminSession();
+
     const validatedFields = MeetingFormSchema.safeParse(
         getFormValues(formData)
     );
@@ -201,6 +243,8 @@ export async function updateMeeting(
 
 // Delete meeting
 export async function deleteMeeting(id: number): Promise<void> {
+    await requireAdminSession();
+
     try {
         const deleted = await deleteMeetingInDB(id);
 

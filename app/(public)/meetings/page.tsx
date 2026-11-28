@@ -3,6 +3,8 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import Link from 'next/link';
 
+import { auth } from '@/auth';
+
 import MeetingCard from '@/components/MeetingCard';
 import MeetingSearch from '@/components/MeetingSearch';
 import Pagination from '@/components/Pagination';
@@ -68,13 +70,19 @@ async function MeetingsList(props: {
     );
 }
 
-export default function MeetingsPage(props: {
+export default async function MeetingsPage(props: {
     searchParams?: Promise<MeetingsSearchParams>;
 }) {
+    // Check administrator session
+    const session = await auth();
+    const isAdmin = !!session?.user;
+
     return (
         <div className="mx-auto min-h-[60vh] w-full max-w-6xl px-6 py-12">
+
             <header className="mb-10">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+
                     <div>
                         <p className="font-semibold uppercase tracking-widest text-amber-700">
                             Meeting Records
@@ -89,12 +97,16 @@ export default function MeetingsPage(props: {
                         </p>
                     </div>
 
-                    <Link
-                        href="/meetings/new"
-                        className="inline-flex items-center justify-center rounded-lg bg-amber-700 px-5 py-3 text-sm font-semibold text-white hover:bg-amber-800"
-                    >
-                        + New Meeting
-                    </Link>
+                    {/* Only administrators can create meetings */}
+                    {isAdmin && (
+                        <Link
+                            href="/meetings/new"
+                            className="inline-flex items-center justify-center rounded-lg bg-amber-700 px-5 py-3 text-sm font-semibold text-white hover:bg-amber-800"
+                        >
+                            + New Meeting
+                        </Link>
+                    )}
+
                 </div>
             </header>
 
@@ -117,6 +129,7 @@ export default function MeetingsPage(props: {
             >
                 <MeetingsList searchParams={props.searchParams} />
             </Suspense>
+
         </div>
     );
 }
